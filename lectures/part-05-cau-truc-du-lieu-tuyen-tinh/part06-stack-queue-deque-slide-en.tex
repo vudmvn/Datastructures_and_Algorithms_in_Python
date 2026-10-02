@@ -1,0 +1,1345 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{AnnArbor}
+\usecolortheme{dolphin}
+\usefonttheme{professionalfonts}
+
+\usepackage{fontspec}
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}
+\usepackage{polyglossia}
+\setdefaultlanguage{english}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{amsmath}
+
+\definecolor{neuBlue}{HTML}{1F5FBF}
+\definecolor{neuGreen}{HTML}{059669}
+\definecolor{neuOrange}{HTML}{D97706}
+\definecolor{neuRed}{HTML}{DC2626}
+\definecolor{neuPurple}{HTML}{7C3AED}
+\definecolor{lightBlue}{HTML}{EAF2FF}
+\definecolor{lightGreen}{HTML}{E8F7F0}
+\definecolor{lightOrange}{HTML}{FFF4E5}
+\definecolor{lightRed}{HTML}{FDECEC}
+\definecolor{lightGray}{HTML}{F3F5F8}
+
+\setbeamercolor{title}{fg=neuBlue}
+\setbeamercolor{frametitle}{fg=neuBlue}
+\setbeamercolor{block title}{bg=neuBlue,fg=white}
+\setbeamercolor{block body}{bg=lightBlue,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\lstdefinestyle{py}{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{neuBlue}\bfseries,
+  commentstyle=\color{neuGreen},
+  stringstyle=\color{neuOrange},
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{lightGray},
+  backgroundcolor=\color{lightGray},
+  columns=fullflexible
+}
+\lstset{style=py}
+
+\tikzset{
+  cell/.style={draw=black, rounded corners=2pt, fill=white, minimum width=1.05cm, minimum height=.65cm, align=center, font=\small\bfseries},
+  nodecell/.style={draw=black, rounded corners=2pt, fill=white, minimum width=1.25cm, minimum height=.7cm, align=center, font=\small\bfseries},
+  arrow/.style={-Latex, thick, draw=neuBlue},
+  oldarrow/.style={-Latex, thick, dashed, draw=neuOrange},
+  greenarrow/.style={-Latex, thick, draw=neuGreen},
+  redarrow/.style={-Latex, thick, draw=neuRed},
+  purplearrow/.style={-Latex, thick, draw=neuPurple},
+  note/.style={draw=neuBlue, fill=lightBlue, rounded corners=3pt, inner sep=5pt, font=\small},
+  warn/.style={draw=neuOrange, fill=lightOrange, rounded corners=3pt, inner sep=5pt, font=\small},
+  good/.style={draw=neuGreen, fill=lightGreen, rounded corners=3pt, inner sep=5pt, font=\small}
+}
+
+\newcommand{\stackpic}[3]{%
+\begin{tikzpicture}[scale=#3, every node/.style={transform shape}]
+  \foreach \v/\i in {#1} {
+    \node[cell] (s\i) at (0,\i*.75) {\v};
+  }
+  \node[font=\small\bfseries, text=neuBlue, right=1.0cm of s#2] (toplabel) {top};
+  \draw[arrow] (toplabel.west) -- (s#2.east);
+\end{tikzpicture}}
+
+\newcommand{\queuepic}[4]{%
+\begin{tikzpicture}[scale=#4, every node/.style={transform shape}]
+  \foreach \v/\i in {#1} {
+    \node[cell] (q\i) at (\i*1.2,0) {\v};
+  }
+  \node[font=\small\bfseries, text=neuBlue, above=.55cm of q#2] (front) {front};
+  \draw[arrow] (front.south) -- (q#2.north);
+  \node[font=\small\bfseries, text=neuGreen, below=.55cm of q#3] (rear) {rear};
+  \draw[greenarrow] (rear.north) -- (q#3.south);
+\end{tikzpicture}}
+
+\newcommand{\dequepic}[3]{%
+\begin{tikzpicture}[scale=#3, every node/.style={transform shape}]
+  \foreach \v/\i in {#1} {
+    \node[cell] (d\i) at (\i*1.2,0) {\v};
+  }
+  \node[font=\small\bfseries, text=neuBlue, above=.55cm of d0] (left) {left};
+  \draw[arrow] (left.south) -- (d0.north);
+  \node[font=\small\bfseries, text=neuGreen, below=.55cm of d#2] (right) {right};
+  \draw[greenarrow] (right.north) -- (d#2.south);
+\end{tikzpicture}}
+
+\title[Stack - Queue - Deque]{Lecture: Stack, Queue, and Deque}
+\subtitle{Linear data structures, operations, implementation, applications, and exercises}
+\author{Data Structures and Algorithms}
+\institute{Faculty of Data Science and Artificial Intelligence}
+\date{\today}
+
+\begin{document}
+
+% 1
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% 2
+\begin{frame}{Learning objectives}
+After this lecture, students should be able to:
+\begin{itemize}
+  \item Explain the access rules of Stack, Queue, and Deque.
+  \item Describe and implement the core operations: push/pop, enqueue/dequeue, appendleft/popleft.
+  \item Analyze time complexity under different implementations: array, Python list, \texttt{collections.deque}, and linked list.
+  \item Recognize applications in algorithms, Data Science, Machine Learning, Supply Chain, and Business.
+  \item Avoid common errors: underflow, incorrect \texttt{front/rear} updates, and confusing full/empty states in circular queues.
+\end{itemize}
+\end{frame}
+
+% 3
+\begin{frame}{Overview}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{.32\textwidth}
+\centering
+\begin{tikzpicture}[scale=.72, every node/.style={transform shape}]
+  \node[cell] (s0) at (0,0) {10};
+  \node[cell] (s1) at (0,.75) {20};
+  \node[cell, fill=lightBlue] (s2) at (0,1.5) {30};
+  \node[font=\bfseries\small, text=neuBlue] (top) at (1.65,1.5) {top};
+  \draw[arrow] (top.west) -- (s2.east);
+\end{tikzpicture}
+\vspace{.1cm}
+
+\textbf{Stack}\par
+\textcolor{neuBlue}{LIFO}: last in, first out.
+
+\column{.34\textwidth}
+\centering
+\begin{tikzpicture}[scale=.70, every node/.style={transform shape}]
+  \node[cell, fill=lightBlue] (q0) at (0,0) {10};
+  \node[cell] (q1) at (1.15,0) {20};
+  \node[cell, fill=lightGreen] (q2) at (2.3,0) {30};
+  \node[font=\bfseries\small, text=neuBlue] at (0,.9) {front};
+  \draw[arrow] (0,.65) -- (q0.north);
+  \node[font=\bfseries\small, text=neuGreen] at (2.3,-.9) {rear};
+  \draw[greenarrow] (2.3,-.65) -- (q2.south);
+\end{tikzpicture}
+\vspace{.1cm}
+
+\textbf{Queue}\par
+\textcolor{neuGreen}{FIFO}: first in, first out.
+
+\column{.34\textwidth}
+\centering
+\begin{tikzpicture}[scale=.70, every node/.style={transform shape}]
+  \node[cell, fill=lightBlue] (d0) at (0,0) {10};
+  \node[cell] (d1) at (1.15,0) {20};
+  \node[cell, fill=lightGreen] (d2) at (2.3,0) {30};
+  \node[font=\bfseries\small, text=neuBlue] at (0,.9) {left};
+  \draw[arrow] (0,.65) -- (d0.north);
+  \node[font=\bfseries\small, text=neuGreen] at (2.3,-.9) {right};
+  \draw[greenarrow] (2.3,-.65) -- (d2.south);
+\end{tikzpicture}
+\vspace{.1cm}
+
+\textbf{Deque}\par
+Insert/delete at both ends.
+\end{columns}
+\end{frame}
+\begin{frame}{ADT and implementation}
+\begin{block}{Abstract Data Type (ADT)}
+An ADT describes the \textbf{behavior} of a structure: what operations exist, what they return, and which states are valid.
+\end{block}
+\begin{block}{Implementation}
+An implementation describes \textbf{how it is realized}: using an array, linked list, circular buffer, or a library structure.
+\end{block}
+\begin{center}
+\begin{tikzpicture}[node distance=1.1cm]
+  \node[note, text width=3.8cm, align=center] (adt) {ADT\\Stack / Queue / Deque};
+  \node[good, text width=5.1cm, align=center, right=of adt] (impl) {Implementation\\Python list, \texttt{deque}, linked list, circular array};
+  \draw[arrow] (adt) -- (impl);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+\section{Stack}
+
+% 5
+\begin{frame}{Stack: definition}
+\begin{columns}[T,onlytextwidth]
+\column{.45\textwidth}
+\centering
+\stackpic{10/0,20/1,30/2}{2}{1.2}
+\column{.55\textwidth}
+\begin{block}{LIFO rule}
+The last inserted element is removed first.
+\end{block}
+\begin{itemize}
+  \item \texttt{top}: the only active operation position.
+  \item \texttt{push(x)}: put \texttt{x} on the top.
+  \item \texttt{pop()}: remove and return the top element.
+  \item \texttt{peek()}: read the top without removing it.
+  \item \texttt{is\_empty()}: check whether it is empty.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% 6
+\begin{frame}{Stack operations}
+\begin{table}
+\centering
+\begin{tabular}{lll}
+\toprule
+Operation & Meaning & Standard complexity \\
+\midrule
+\texttt{push(x)} & add \texttt{x} to the top & $O(1)$ \\
+\texttt{pop()} & remove and return the top & $O(1)$ \\
+\texttt{peek()} & read the top & $O(1)$ \\
+\texttt{is\_empty()} & check whether it is empty & $O(1)$ \\
+\texttt{size()} & number of elements & $O(1)$ if a size variable is maintained \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{alertblock}{Underflow}
+Calling \texttt{pop()} or \texttt{peek()} on an empty stack causes underflow.
+\end{alertblock}
+\end{frame}
+
+% 7
+\begin{frame}{Simulating push(40)}
+\centering
+\begin{tikzpicture}[scale=.95, every node/.style={transform shape}]
+  \node[cell] (a) at (0,0) {10};
+  \node[cell] (b) at (0,.8) {20};
+  \node[cell] (c) at (0,1.6) {30};
+  \node[font=\bfseries\small, text=neuBlue] (top1) at (1.8,1.6) {top};
+  \draw[arrow] (top1.west) -- (c.east);
+  \node[cell, fill=lightGreen, draw=neuGreen] (new) at (4,2.6) {40};
+  \draw[greenarrow] (new.south west) .. controls (2.6,2.4) and (1.5,2.3) .. (0.35,2.05);
+  \node[note, align=left] at (6.2,1.4) {Step 1: create element 40.\\Step 2: place 40 above 30.\\Step 3: move top to 40.};
+\end{tikzpicture}
+\vspace{.3cm}
+\texttt{push(40)} increases the stack size by 1 and updates top.
+\end{frame}
+
+% 8
+\begin{frame}{Simulating pop()}
+\centering
+\begin{tikzpicture}[scale=.95, every node/.style={transform shape}]
+  \node[cell] (a) at (0,0) {10};
+  \node[cell] (b) at (0,.8) {20};
+  \node[cell] (c) at (0,1.6) {30};
+  \node[cell, fill=lightRed, draw=neuRed] (d) at (0,2.4) {40};
+  \node[font=\bfseries\small, text=neuOrange] (oldtop) at (1.8,2.4) {old top};
+  \draw[oldarrow] (oldtop.west) -- (d.east);
+  \node[font=\bfseries\small, text=neuBlue] (newtop) at (1.8,1.6) {new top};
+  \draw[arrow] (newtop.west) -- (c.east);
+  \draw[redarrow] (d.east) .. controls (2.5,2.8) and (4.0,2.8) .. (5.2,2.1);
+  \node[warn, align=left] at (6.8,.9) {\texttt{x = top}\\\texttt{top = top.next}\\\texttt{return x}};
+\end{tikzpicture}
+\vspace{.3cm}
+\texttt{pop()} returns 40 and removes it from the stack.
+\end{frame}
+
+% 9
+\begin{frame}[fragile]{Stack with Python list}
+\begin{lstlisting}
+stack = []
+
+stack.append(10)   # push
+stack.append(20)
+stack.append(30)
+
+x = stack.pop()    # pop -> 30
+top = stack[-1]    # peek -> 20
+\end{lstlisting}
+\begin{block}{Why does it work?}
+Python \texttt{list} is a dynamic array. Operations at the end have good cost:
+\begin{itemize}
+  \item \texttt{append}: amortized $O(1)$.
+  \item \texttt{pop()}: $O(1)$.
+  \item \texttt{stack[-1]}: $O(1)$.
+\end{itemize}
+\end{block}
+\end{frame}
+
+% 10
+\begin{frame}[fragile]{Stack with a linked list}
+\begin{columns}[T,onlytextwidth]
+\column{.53\textwidth}
+\begin{lstlisting}
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
+
+class Stack:
+    def __init__(self):
+        self.top = None
+        self.n = 0
+\end{lstlisting}
+\column{.47\textwidth}
+\begin{tikzpicture}[scale=.9, every node/.style={transform shape}]
+  \node[nodecell] (n30) at (0,2) {30};
+  \node[nodecell] (n20) at (0,1) {20};
+  \node[nodecell] (n10) at (0,0) {10};
+  \draw[arrow] (n30.south) -- (n20.north);
+  \draw[arrow] (n20.south) -- (n10.north);
+  \node[font=\bfseries\small, text=neuBlue] (top) at (1.6,2) {top};
+  \draw[arrow] (top.west) -- (n30.east);
+\end{tikzpicture}
+\end{columns}
+\begin{block}{Idea}
+A linked-list stack stores \texttt{top} at the head of the list. Push/pop only update a few pointers, so they are $O(1)$.
+\end{block}
+\end{frame}
+
+% 11
+\begin{frame}[fragile]{Push and pop with a linked list}
+\scriptsize
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}
+\textbf{Push: insert at the top}
+\begin{lstlisting}[basicstyle=\ttfamily\tiny]
+def push(self, x):
+    new = Node(x)
+    new.next = self.top
+    self.top = new
+    self.n += 1
+\end{lstlisting}
+
+\column{.49\textwidth}
+\textbf{Pop: remove the top node}
+\begin{lstlisting}[basicstyle=\ttfamily\tiny]
+def pop(self):
+    if self.top is None:
+        raise IndexError("empty stack")
+    x = self.top.data
+    self.top = self.top.next
+    self.n -= 1
+    return x
+\end{lstlisting}
+\end{columns}
+\vspace{.12cm}
+\begin{alertblock}{Pointer order}
+\scriptsize
+In \texttt{push}, assign \texttt{new.next = self.top} first, then \texttt{self.top = new}. Reversing the order may lose the old stack.
+\end{alertblock}
+\end{frame}
+\begin{frame}{Call stack and recursion}
+\begin{columns}[T,onlytextwidth]
+\column{.45\textwidth}
+\begin{tikzpicture}[scale=.95, every node/.style={transform shape}]
+  \node[cell, fill=lightGreen] at (0,2.4) {f(1)};
+  \node[cell] at (0,1.6) {f(2)};
+  \node[cell] at (0,.8) {f(3)};
+  \node[font=\bfseries\small, text=neuBlue] at (1.7,2.4) {top};
+\end{tikzpicture}
+\column{.55\textwidth}
+\begin{block}{When a function is called}
+Each function call is pushed onto the call stack.
+\end{block}
+\begin{block}{When a function returns}
+The top frame is popped. The return order is the reverse of the call order.
+\end{block}
+\begin{center}
+\texttt{f(3) -> f(2) -> f(1) -> return}
+\end{center}
+\end{columns}
+\end{frame}
+
+% 13
+\begin{frame}{Matching parentheses}
+\begin{columns}[T,onlytextwidth]
+\column{.52\textwidth}
+\begin{itemize}
+  \item Opening bracket: push onto the stack.
+  \item Closing bracket: pop the nearest opening bracket.
+  \item If they do not match, the expression is invalid.
+  \item At the end, the stack must be empty.
+\end{itemize}
+\column{.48\textwidth}
+\begin{tikzpicture}[scale=.88, every node/.style={transform shape}]
+  \node[note, align=left] at (0,2.8) {Input: \texttt{\{ [ ( ) ] \}}};
+  \node[cell] at (0,1.8) {(};
+  \node[cell] at (0,1.1) {[};
+  \node[cell] at (0,.4) {\{};
+  \node[font=\small\bfseries, text=neuBlue] at (1.4,1.8) {top};
+  \draw[arrow] (1.0,1.8) -- (.55,1.8);
+\end{tikzpicture}
+\end{columns}
+\begin{block}{Application}
+Compilers/parsers, expression checking, source-code formatting, and editors.
+\end{block}
+\end{frame}
+
+% 14
+\begin{frame}{Postfix evaluation with a stack}
+\begin{center}
+\texttt{2 3 4 * +}
+\end{center}
+\begin{columns}[T,onlytextwidth]
+\column{.44\textwidth}
+\begin{enumerate}\small
+  \item Operand: push.
+  \item Operator: pop two operands.
+  \item Compute the result and push it back.
+  \item At the end, the stack contains one element: the result.
+\end{enumerate}
+\column{.52\textwidth}
+\begin{tikzpicture}[scale=.82, every node/.style={transform shape}]
+  \node[good, text width=3.0cm, align=left] (a) at (0,2.5) {1. push 2\\2. push 3\\3. push 4};
+  \node[warn, text width=4.0cm, align=left, below=.35cm of a] (b) {4. operator *:\\pop 4, pop 3; push 12};
+  \node[note, text width=4.0cm, align=left, below=.35cm of b] (c) {5. operator +:\\pop 12, pop 2; push 14};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% 15
+\begin{frame}{DFS and backtracking}
+\begin{columns}[T,onlytextwidth]
+\column{.5\textwidth}
+\begin{tikzpicture}[level distance=1cm, sibling distance=2.2cm]
+  \node[circle, draw, fill=lightBlue] {A}
+    child { node[circle, draw] {B}
+      child { node[circle, draw] {D} }
+      child { node[circle, draw] {E} }
+    }
+    child { node[circle, draw] {C} };
+\end{tikzpicture}
+\column{.5\textwidth}
+\begin{block}{DFS uses a stack}
+\begin{itemize}
+  \item Push the start node.
+  \item Pop the current node to visit it.
+  \item Push unvisited adjacent nodes.
+\end{itemize}
+\end{block}
+\begin{block}{Backtracking}
+The stack stores the most recent state so we can backtrack when a branch fails.
+\end{block}
+\end{columns}
+\end{frame}
+
+\section{Queue}
+
+% 16
+\begin{frame}{Queue: definition}
+\begin{columns}[T,onlytextwidth]
+\column{.5\textwidth}
+\centering
+\queuepic{10/0,20/1,30/2}{0}{2}{1.0}
+\column{.5\textwidth}
+\begin{block}{FIFO rule}
+The element that arrives first is served first.
+\end{block}
+\begin{itemize}
+  \item \texttt{front}: removal end.
+  \item \texttt{rear}: insertion end.
+  \item \texttt{enqueue(x)}: insert at the rear.
+  \item \texttt{dequeue()}: remove from the front.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% 17
+\begin{frame}{Queue operations}
+\begin{table}
+\centering
+\begin{tabular}{lll}
+\toprule
+Operation & Meaning & Standard complexity \\
+\midrule
+\texttt{enqueue(x)} & add \texttt{x} at the rear & $O(1)$ \\
+\texttt{dequeue()} & remove and return the front & $O(1)$ \\
+\texttt{front()} & read the front & $O(1)$ \\
+\texttt{is\_empty()} & check whether it is empty & $O(1)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{alertblock}{Underflow}
+Calling \texttt{dequeue()} on an empty queue is invalid.
+\end{alertblock}
+\end{frame}
+
+% 18
+\begin{frame}{Simulating enqueue(40)}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{.60\textwidth}
+\centering
+\begin{tikzpicture}[scale=.78, every node/.style={transform shape}]
+  \node[cell] (q0) at (0,0) {10};
+  \node[cell] (q1) at (1.45,0) {20};
+  \node[cell] (q2) at (2.90,0) {30};
+  \node[cell, fill=lightGreen, draw=neuGreen] (new) at (5.05,0) {40};
+  \node[font=\bfseries\small, text=neuBlue] at (0,1.05) {front};
+  \node[font=\bfseries\small, text=neuOrange] at (2.90,-1.15) {old rear};
+  \node[font=\bfseries\small, text=neuGreen] at (5.05,-1.15) {new rear};
+  \draw[greenarrow] (q2.east) -- node[above, yshift=2pt, font=\scriptsize] {\texttt{rear.next}} (new.west);
+\end{tikzpicture}
+\column{.38\textwidth}
+\begin{block}{Steps}
+\begin{enumerate}\scriptsize
+  \item Create node \texttt{40}.
+  \item Link after the old rear: \texttt{rear.next = new}.
+  \item Update \texttt{rear = new}.
+\end{enumerate}
+\end{block}
+\end{columns}
+\end{frame}
+\begin{frame}{Simulating dequeue()}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{.56\textwidth}
+\centering
+\begin{tikzpicture}[scale=.88, every node/.style={transform shape}]
+  \node[cell, fill=lightRed, draw=neuRed] (q0) at (0,0) {10};
+  \node[cell] (q1) at (1.75,0) {20};
+  \node[cell] (q2) at (3.50,0) {30};
+  \node[font=\bfseries\small, text=neuOrange] at (-.35,1.02) {old front};
+  \node[font=\bfseries\small, text=neuBlue] at (1.95,1.02) {new front};
+  \node[font=\bfseries\small, text=neuGreen] at (3.50,-1.05) {rear};
+  \draw[redarrow] (q0.south) .. controls (0,-1.25) and (1.55,-1.45) .. (2.85,-1.0);
+\end{tikzpicture}
+\column{.42\textwidth}
+\begin{block}{Pointer update}
+\scriptsize
+\texttt{x = front.data}\\
+\texttt{front = front.next}\\[2pt]
+If the queue becomes empty:\\
+\texttt{rear = None}
+\end{block}
+\end{columns}
+\end{frame}
+
+% 20
+\begin{frame}[fragile]{Queue with Python list: weakness}
+\begin{lstlisting}
+q = []
+q.append(10)   # enqueue
+q.append(20)
+q.append(30)
+x = q.pop(0)   # dequeue, nhung O(n)
+\end{lstlisting}
+\begin{alertblock}{Problem}
+\texttt{pop(0)} removes the first element, so all following elements must shift left. For a large queue, the cost is $O(n)$.
+\end{alertblock}
+\end{frame}
+
+% 21
+\begin{frame}[fragile]{Queue with collections.deque}
+\begin{lstlisting}
+from collections import deque
+
+q = deque()
+q.append(10)       # enqueue
+q.append(20)
+q.append(30)
+
+x = q.popleft()    # dequeue -> 10
+\end{lstlisting}
+\begin{block}{Advantage}
+\texttt{collections.deque} supports insert/delete at both ends in $O(1)$, making it suitable for practical queues and deques in Python.
+\end{block}
+\end{frame}
+
+% 22
+\begin{frame}[fragile]{Queue with a linked list}
+\scriptsize
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}
+\textbf{Enqueue: insert at rear}
+\begin{lstlisting}[basicstyle=\ttfamily\tiny]
+def enqueue(self, x):
+    new = Node(x)
+    if self.rear is None:
+        self.front = self.rear = new
+    else:
+        self.rear.next = new
+        self.rear = new
+\end{lstlisting}
+\column{.49\textwidth}
+\textbf{Dequeue: remove at front}
+\begin{lstlisting}[basicstyle=\ttfamily\tiny]
+def dequeue(self):
+    if self.front is None:
+        raise IndexError("empty queue")
+    x = self.front.data
+    self.front = self.front.next
+    if self.front is None:
+        self.rear = None
+    return x
+\end{lstlisting}
+\end{columns}
+\vspace{.08cm}
+\begin{block}{Important edge case}
+\scriptsize
+If we dequeue the last element, both \texttt{front = None} and \texttt{rear = None} must be set.
+\end{block}
+\end{frame}
+\begin{frame}{Edge case: dequeue the last element}
+\begin{center}
+\begin{tikzpicture}[scale=1.0, every node/.style={transform shape}]
+  \node[cell, fill=lightRed, draw=neuRed] (only) at (0,0) {10};
+  \node[font=\small\bfseries, text=neuBlue] (front) at (-1.8,.75) {front};
+  \node[font=\small\bfseries, text=neuGreen] (rear) at (1.8,-.75) {rear};
+  \draw[arrow] (front.south east) -- (only.north west);
+  \draw[greenarrow] (rear.north west) -- (only.south east);
+  \node[warn, align=left] at (5,0) {Sau \texttt{dequeue()}:\\\texttt{front = None}\\\texttt{rear = None}};
+\end{tikzpicture}
+\end{center}
+\begin{alertblock}{Common mistake}
+Updating only \texttt{front = None} but forgetting \texttt{rear = None}; then \texttt{rear} still points to a deleted node.
+\end{alertblock}
+\end{frame}
+
+\section{Circular Queue}
+
+% 24
+\begin{frame}{Issue with fixed-array queues}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{.58\textwidth}
+\centering
+\begin{tikzpicture}[scale=.88, every node/.style={transform shape}]
+  \foreach \v/\i in {\_/0,\_/1,30/2,40/3,50/4} {
+    \node[cell] (a\i) at (\i*1.18,0) {\v};
+    \node[font=\scriptsize] at (\i*1.18,-.65) {\i};
+  }
+  \node[font=\small\bfseries, text=neuBlue] at (2.36,.92) {front};
+  \node[font=\small\bfseries, text=neuGreen] at (4.72,.92) {rear};
+\end{tikzpicture}
+\column{.40\textwidth}
+\begin{alertblock}{Problem}
+\scriptsize
+The beginning still has empty slots, but \texttt{rear} has reached the end.
+\end{alertblock}
+\begin{block}{Idea}
+\scriptsize
+A circular queue uses modulo to wrap back to the beginning of the array.
+\end{block}
+\end{columns}
+\end{frame}
+
+% 25
+\begin{frame}{Circular queue: idea}
+\begin{columns}[T,onlytextwidth]
+\column{.45\textwidth}
+\begin{tikzpicture}[scale=1.0]
+  \def\R{1.8}
+  \foreach \i in {0,...,5} {
+    \node[circle, draw, minimum size=.75cm, fill=white] (c\i) at ({90-60*\i}:\R) {\i};
+  }
+  \draw[arrow] (c0) -- (c1);
+  \draw[arrow] (c1) -- (c2);
+  \draw[arrow] (c2) -- (c3);
+  \draw[arrow] (c3) -- (c4);
+  \draw[arrow] (c4) -- (c5);
+  \draw[arrow] (c5) -- (c0);
+\end{tikzpicture}
+\column{.55\textwidth}
+\begin{block}{Wrap-around formula}
+\[
+\texttt{rear = (rear + 1) \% capacity}
+\]
+\[
+\texttt{front = (front + 1) \% capacity}
+\]
+\end{block}
+\begin{itemize}
+  \item Use a fixed-size array.
+  \item Reuse empty slots at the beginning.
+  \item Usually maintain \texttt{size} to distinguish full and empty.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% 26
+\begin{frame}[fragile]{Circular queue with an array}
+\begin{lstlisting}
+class CircularQueue:
+    def __init__(self, capacity):
+        self.a = [None] * capacity
+        self.capacity = capacity
+        self.front = 0
+        self.rear = 0       # next write position
+        self.size = 0
+\end{lstlisting}
+\begin{block}{Invariant}
+\texttt{front} is the next read position. \texttt{rear} is the next write position. \texttt{size} stores the current number of elements.
+\end{block}
+\end{frame}
+
+% 27
+\begin{frame}[fragile]{Enqueue and dequeue in a circular queue}
+\scriptsize
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}
+\textbf{Enqueue}
+\begin{lstlisting}[basicstyle=\ttfamily\tiny]
+def enqueue(self, x):
+    if self.size == self.capacity:
+        raise IndexError("full")
+    self.a[self.rear] = x
+    self.rear = (self.rear + 1) % self.capacity
+    self.size += 1
+\end{lstlisting}
+\column{.49\textwidth}
+\textbf{Dequeue}
+\begin{lstlisting}[basicstyle=\ttfamily\tiny]
+def dequeue(self):
+    if self.size == 0:
+        raise IndexError("empty")
+    x = self.a[self.front]
+    self.a[self.front] = None
+    self.front = (self.front + 1) % self.capacity
+    self.size -= 1
+    return x
+\end{lstlisting}
+\end{columns}
+\vspace{.08cm}
+\begin{block}{Wrap-around mechanism}
+\scriptsize
+Modulo makes \texttt{front} and \texttt{rear} wrap back to the beginning after reaching the end: \texttt{(i+1) \% capacity}.
+\end{block}
+\end{frame}
+\begin{frame}{Full and empty}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\begin{block}{Method 1: maintain \texttt{size}}
+\begin{itemize}
+  \item Empty: \texttt{size == 0}
+  \item Full: \texttt{size == capacity}
+  \item Easy to understand; add one counter variable.
+\end{itemize}
+\end{block}
+\column{.48\textwidth}
+\begin{block}{Method 2: leave one slot unused}
+\begin{itemize}
+  \item Empty: \texttt{front == rear}
+  \item Full: \texttt{(rear+1) \% capacity == front}
+  \item The usable capacity is \texttt{capacity-1}.
+\end{itemize}
+\end{block}
+\end{columns}
+\vspace{.1cm}
+\begin{alertblock}{Reminder}
+\small
+Without \texttt{size} and without leaving one slot empty, the full and empty states can be confused.
+\end{alertblock}
+\end{frame}
+\begin{frame}{BFS uses a queue}
+\begin{columns}[T,onlytextwidth]
+\column{.42\textwidth}
+\begin{tikzpicture}[level distance=1cm, sibling distance=2.2cm]
+  \node[circle, draw, fill=lightBlue] {A}
+    child { node[circle, draw] {B}
+      child { node[circle, draw] {D} }
+    }
+    child { node[circle, draw] {C}
+      child { node[circle, draw] {E} }
+    };
+\end{tikzpicture}
+\column{.58\textwidth}
+\begin{enumerate}
+  \item Initial queue: \texttt{[A]}.
+  \item Dequeue A, enqueue B,C.
+  \item Dequeue B, enqueue D.
+  \item Dequeue C, enqueue E.
+  \item Result: A, B, C, D, E.
+\end{enumerate}
+\end{columns}
+\end{frame}
+
+% 30
+\begin{frame}[fragile]{BFS pseudo-code}
+\begin{lstlisting}
+from collections import deque
+
+def bfs(start):
+    q = deque([start])
+    visited = {start}
+
+    while q:
+        u = q.popleft()
+        visit(u)
+        for v in adj[u]:
+            if v not in visited:
+                visited.add(v)
+                q.append(v)
+\end{lstlisting}
+\begin{block}{Property}
+BFS visits by layers, so it uses a FIFO queue. DFS explores deep branches, so it uses a stack.
+\end{block}
+\end{frame}
+
+% 31
+\begin{frame}{Scheduling and producer-consumer}
+\begin{columns}[T,onlytextwidth]
+\column{.42\textwidth}
+\begin{block}{Scheduling}
+\begin{itemize}\small
+  \item Job queue.
+  \item Print queue.
+  \item Request queue.
+  \item Customer service queue.
+\end{itemize}
+\end{block}
+\column{.56\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=.82, every node/.style={transform shape}]
+  \node[note, text width=2.0cm, align=center] (p) {Producer};
+  \node[good, text width=1.7cm, align=center, right=1.0cm of p] (q) {Queue};
+  \node[note, text width=2.1cm, align=center, right=1.0cm of q] (c) {Consumer};
+  \draw[arrow] (p) -- (q);
+  \draw[arrow] (q) -- (c);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}\small
+  \item The producer creates data/jobs.
+  \item The queue buffers different processing rates.
+  \item The consumer processes items in order.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\section{Deque}
+
+% 32
+\begin{frame}{Deque: double-ended queue}
+\begin{columns}[T,onlytextwidth]
+\column{.5\textwidth}
+\centering
+\dequepic{10/0,20/1,30/2}{2}{1.0}
+\column{.5\textwidth}
+\begin{block}{Operations}
+\begin{itemize}
+  \item \texttt{appendleft(x)}
+  \item \texttt{append(x)}
+  \item \texttt{popleft()}
+  \item \texttt{pop()}
+\end{itemize}
+\end{block}
+\begin{block}{Meaning}
+A deque is more flexible than a queue because both ends can be used.
+\end{block}
+\end{columns}
+\end{frame}
+
+% 33
+\begin{frame}{Simulating the 4 deque operations}
+\centering
+\begin{tikzpicture}[scale=.95, every node/.style={transform shape}]
+  \node[cell] (d0) at (0,0) {10};
+  \node[cell] (d1) at (1.4,0) {20};
+  \node[cell] (d2) at (2.8,0) {30};
+  \node[cell, fill=lightGreen, draw=neuGreen] (leftnew) at (-1.7,0) {5};
+  \node[cell, fill=lightBlue, draw=neuBlue] (rightnew) at (4.5,0) {40};
+  \node[font=\small\bfseries, text=neuBlue] at (0,.95) {left};
+  \node[font=\small\bfseries, text=neuGreen] at (2.8,-.95) {right};
+  \draw[greenarrow] (leftnew.east) -- (d0.west);
+  \draw[arrow] (d2.east) -- (rightnew.west);
+  \node[warn, align=left] at (7.4,.2) {\texttt{appendleft(5)}\\\texttt{append(40)}\\\texttt{popleft()}\\\texttt{pop()}};
+\end{tikzpicture}
+\end{frame}
+
+% 34
+\begin{frame}[fragile]{Deque with collections.deque}
+\begin{lstlisting}
+from collections import deque
+
+d = deque()
+d.append(10)       # add right
+d.appendleft(5)    # add left
+
+x = d.pop()         # remove right
+y = d.popleft()     # remove left
+\end{lstlisting}
+\begin{block}{Complexity}
+Insert/delete operations at both ends cost $O(1)$.
+\end{block}
+\end{frame}
+
+% 35
+\begin{frame}{Deque with a doubly linked list}
+\begin{center}
+\begin{tikzpicture}[scale=.9, every node/.style={transform shape}]
+  \node[nodecell] (n10) at (0,0) {10};
+  \node[nodecell] (n20) at (2,0) {20};
+  \node[nodecell] (n30) at (4,0) {30};
+  \draw[arrow] (n10.east) -- (n20.west);
+  \draw[arrow] (n20.east) -- (n30.west);
+  \draw[greenarrow] (n20.west) to[bend left=25] (n10.east);
+  \draw[greenarrow] (n30.west) to[bend left=25] (n20.east);
+  \node[font=\small\bfseries, text=neuBlue] at (0,.9) {head/left};
+  \node[font=\small\bfseries, text=neuGreen] at (4,-.9) {tail/right};
+\end{tikzpicture}
+\end{center}
+\begin{block}{Advantage}
+A doubly linked list can update both predecessor and successor, so operations at both ends are $O(1)$ with head/tail pointers.
+\end{block}
+\end{frame}
+
+% 36
+\begin{frame}[fragile]{Linked-list deque: two-end operations}
+\begin{columns}[T,onlytextwidth]
+\column{.5\textwidth}
+\begin{lstlisting}
+# insert left
+new.next = head
+head.prev = new
+head = new
+
+# delete left
+head = head.next
+head.prev = None
+\end{lstlisting}
+\column{.5\textwidth}
+\begin{lstlisting}
+# insert right
+new.prev = tail
+tail.next = new
+tail = new
+
+# delete right
+tail = tail.prev
+tail.next = None
+\end{lstlisting}
+\end{columns}
+\end{frame}
+
+\section{Deque Applications}
+
+% 37
+\begin{frame}{Sliding window maximum}
+\begin{block}{Problem}
+Given an array \texttt{nums} and window size \texttt{k}, find the maximum of each sliding window.
+\end{block}
+\begin{center}
+\texttt{nums = [1, 3, -1, -3, 5, 3, 6, 7]}, \quad \texttt{k = 3}
+\end{center}
+\begin{block}{Monotonic deque idea}
+The deque stores indices in decreasing value order. Its front is always the index of the current maximum.
+\end{block}
+\end{frame}
+
+% 38
+\begin{frame}[fragile]{Sliding window maximum: pseudo-code}
+\begin{lstlisting}
+from collections import deque
+
+def max_sliding_window(nums, k):
+    dq = deque()   # store indices
+    ans = []
+
+    for i, x in enumerate(nums):
+        while dq and dq[0] <= i - k:
+            dq.popleft()
+        while dq and nums[dq[-1]] <= x:
+            dq.pop()
+        dq.append(i)
+        if i >= k - 1:
+            ans.append(nums[dq[0]])
+    return ans
+\end{lstlisting}
+\end{frame}
+
+% 39
+\begin{frame}{0-1 BFS}
+\begin{block}{Context}
+The graph has edge weights only 0 or 1. We want a shortest-path method faster than heap-based Dijkstra.
+\end{block}
+\begin{itemize}
+  \item Edge weight 0: put the new node at the front with \texttt{appendleft}.
+  \item Edge weight 1: put the new node at the back with \texttt{append}.
+  \item Complexity: $O(V+E)$.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}
+  \node[circle, draw, fill=lightBlue] (a) at (0,0) {A};
+  \node[circle, draw] (b) at (2,1) {B};
+  \node[circle, draw] (c) at (2,-1) {C};
+  \draw[arrow] (a) -- node[above] {0} (b);
+  \draw[arrow] (a) -- node[below] {1} (c);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+% 40
+\begin{frame}{Palindrome with a deque}
+\begin{center}
+\dequepic{R/0,A/1,C/2,E/3,C/4,A/5,R/6}{6}{.85}
+\end{center}
+\begin{enumerate}
+  \item Compare the leftmost and rightmost elements.
+  \item If they are equal, remove both.
+  \item Repeat until the deque has 0 or 1 element.
+\end{enumerate}
+\begin{block}{Example}
+\texttt{RACECAR} is a palindrome.
+\end{block}
+\end{frame}
+
+\section{Applications}
+
+% 41
+\begin{frame}{Applications in Data Science}
+\begin{columns}[T,onlytextwidth]
+\column{.45\textwidth}
+\begin{block}{Streaming / event data}
+\begin{itemize}\small
+  \item Queue acts as a buffer between producer and consumer.
+  \item Deque supports rolling windows.
+  \item Stack supports undo/debugging or parsing.
+\end{itemize}
+\end{block}
+\column{.53\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=.78, every node/.style={transform shape}]
+  \node[note, text width=2.2cm, align=center] (sensor) {Sensor / log};
+  \node[good, text width=1.7cm, align=center, right=.8cm of sensor] (queue) {Queue};
+  \node[note, text width=1.7cm, align=center, below=.75cm of queue] (batch) {Batch};
+  \node[good, text width=1.7cm, align=center, left=.8cm of batch] (model) {Model};
+  \draw[arrow] (sensor) -- (queue);
+  \draw[arrow] (queue) -- (batch);
+  \draw[arrow] (batch) -- (model);
+\end{tikzpicture}
+\end{center}
+\end{columns}
+\end{frame}
+
+% 42
+\begin{frame}{Applications in Machine Learning}
+\begin{table}
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+Problem & Structure & Role \\
+\midrule
+Mini-batch training & Queue & Batches waiting for processing \\
+Replay buffer & Circular queue & Store bounded experiences \\
+Inference serving & Queue & Queue incoming requests \\
+Sliding-window features & Deque & Rolling max/min \\
+Backtracking/search & Stack & Store the most recent state \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{block}{Replay buffer}
+In Reinforcement Learning, new experiences may overwrite old ones using a circular-buffer mechanism.
+\end{block}
+\end{frame}
+
+% 43
+\begin{frame}{Applications in Supply Chain and Logistics}
+\begin{columns}[T,onlytextwidth]
+\column{.47\textwidth}
+\begin{block}{Queue}
+\begin{itemize}\small
+  \item Vehicles waiting for a dock.
+  \item Orders waiting for processing.
+  \item Picking tasks trong kho.
+  \item Customer service line.
+\end{itemize}
+\end{block}
+\column{.47\textwidth}
+\begin{block}{Deque / Circular queue}
+\begin{itemize}\small
+  \item Urgent tasks are inserted at the front of the deque.
+  \item Normal tasks are inserted at the back of the deque.
+  \item Robot/AGV round-robin dispatch uses a circular queue.
+  \item Rotating work-shift assignment.
+\end{itemize}
+\end{block}
+\end{columns}
+\vspace{.25cm}
+\begin{block}{Key message}
+Choose the structure according to the service policy: FIFO, two-end priority, or cyclic resource allocation.
+\end{block}
+\end{frame}
+
+% 44
+\begin{frame}{Queue trong order processing}
+\begin{center}
+\begin{tikzpicture}[scale=.95, every node/.style={transform shape}]
+  \node[note] (o1) {Order 1};
+  \node[note, right=.5cm of o1] (o2) {Order 2};
+  \node[note, right=.5cm of o2] (o3) {Order 3};
+  \node[good, right=1.0cm of o3] (proc) {Processing};
+  \draw[arrow] (o1) -- (o2);
+  \draw[arrow] (o2) -- (o3);
+  \draw[arrow] (o3) -- (proc);
+  \node[font=\small\bfseries, text=neuBlue] at ($(o1)+(0,.9)$) {front};
+  \node[font=\small\bfseries, text=neuGreen] at ($(o3)+(0,-.9)$) {rear};
+\end{tikzpicture}
+\end{center}
+\begin{alertblock}{Queue is not Priority Queue}
+If urgent orders are served before normal orders, we need a priority queue or a deque with a custom policy; it is no longer pure FIFO.
+\end{alertblock}
+\end{frame}
+
+% 45
+\begin{frame}{Round-robin dispatch with a circular queue}
+\begin{columns}[T,onlytextwidth]
+\column{.45\textwidth}
+\begin{tikzpicture}
+  \def\R{1.7}
+  \foreach \name/\i in {AGV1/0,AGV2/1,AGV3/2,AGV4/3} {
+    \node[circle, draw, fill=lightBlue, minimum size=1cm] (a\i) at ({90-90*\i}:\R) {\name};
+  }
+  \draw[arrow] (a0) -- (a1);
+  \draw[arrow] (a1) -- (a2);
+  \draw[arrow] (a2) -- (a3);
+  \draw[arrow] (a3) -- (a0);
+\end{tikzpicture}
+\column{.55\textwidth}
+\begin{block}{Idea}
+Resources are selected cyclically: after AGV4, the process returns to AGV1.
+\end{block}
+\begin{itemize}
+  \item Simple fairness.
+  \item Easy to implement with a circular queue.
+  \item Suitable when resources are relatively homogeneous.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% 46
+\begin{frame}{Applications in Business}
+\begin{table}
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+Scenario & Structure & Reason \\
+\midrule
+Software undo & Stack & Return to the most recent action \\
+Customer service & Queue & FIFO and waiting time \\
+Workflow task list & Queue & Tasks waiting for processing \\
+Urgent task & Deque & Insert at the front \\
+Browser history & Stack / Deque & Move backward/forward in history \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{block}{Key message}
+These simple structures are foundations of many business systems: workflow, scheduling, service, and data pipelines.
+\end{block}
+\end{frame}
+
+\section{Comparison and Errors}
+
+% 47
+\begin{frame}{Comparing Stack, Queue, and Deque}
+\begin{table}
+\centering
+\small
+\begin{tabular}{llll}
+\toprule
+Structure & Insert & Remove & Rule \\
+\midrule
+Stack & top & top & LIFO \\
+Queue & rear & front & FIFO \\
+Deque & left/right & left/right & flexible at both ends \\
+Circular queue & cyclic rear & cyclic front & FIFO on a circular array \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{center}
+\begin{tikzpicture}
+  \node[note] (undo) {Undo};
+  \node[good, right=.7cm of undo] (stack) {Stack};
+  \node[note, right=1cm of stack] (bfs) {BFS};
+  \node[good, right=.7cm of bfs] (queue) {Queue};
+  \node[note, right=1cm of queue] (slide) {Sliding window};
+  \node[good, right=.7cm of slide] (deque) {Deque};
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+% 48
+\begin{frame}{Summary complexity table}
+\begin{table}
+\centering
+\small
+\begin{tabular}{llll}
+\toprule
+Operation & Stack & Queue & Deque \\
+\midrule
+Main insert & push $O(1)$ & enqueue $O(1)$ & both ends $O(1)$ \\
+Main delete & pop $O(1)$ & dequeue $O(1)$ & both ends $O(1)$ \\
+Peek & top $O(1)$ & front $O(1)$ & left/right $O(1)$ \\
+Search & $O(n)$ & $O(n)$ & $O(n)$ \\
+Random access & not optimal & not optimal & not optimal \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{alertblock}{Condition}
+The complexities above assume an appropriate implementation. For example, a Python queue based on \texttt{list.pop(0)} has $O(n)$ dequeue.
+\end{alertblock}
+\end{frame}
+
+% 49
+\begin{frame}{Common mistakes}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\begin{block}{Stack}
+\begin{itemize}
+  \item Pop/peek on an empty stack.
+  \item Confusing the \texttt{top} position in an array.
+  \item Too-deep recursion causes call-stack overflow.
+\end{itemize}
+\end{block}
+\column{.48\textwidth}
+\begin{block}{Queue / Deque}
+\begin{itemize}
+  \item Dequeue on an empty queue.
+  \item Forgetting to update \texttt{rear} when removing the last element.
+  \item Using \texttt{pop(0)} for a large queue.
+  \item Confusing left/right in a deque.
+  \item Confusing full/empty states in a circular queue.
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+\begin{frame}{Choosing the right structure}
+\begin{table}
+\centering
+\small
+\begin{tabular}{ll}
+\toprule
+Problem & Recommended structure \\
+\midrule
+Undo operation & Stack \\
+Parentheses checking & Stack \\
+DFS / backtracking & Stack \\
+BFS & Queue \\
+Print jobs / request queue & Queue \\
+Fixed circular buffer & Circular queue \\
+Sliding-window maximum & Deque \\
+0-1 BFS & Deque \\
+Urgent task can be inserted at front & Deque \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{frame}
+
+\section{Exercises}
+
+% 51
+\begin{frame}{Quick quiz}
+\begin{enumerate}
+  \item Which structure follows LIFO?
+  \item Does BFS use a stack or a queue?
+  \item Why is \texttt{list.pop(0)} not good for large queues in Python?
+  \item What operation does a circular queue use for wrap-around?
+  \item Which structure is typically used for optimal sliding-window maximum?
+\end{enumerate}
+\vspace{.3cm}
+\begin{block}{Answers}
+Stack; Queue; because elements must shift, so it is $O(n)$; modulo; monotonic deque.
+\end{block}
+\end{frame}
+
+% 52
+\begin{frame}[fragile]{Level 1 exercises: fill in the code}
+\begin{columns}[T,onlytextwidth]
+\column{.5\textwidth}
+\begin{lstlisting}
+# Stack
+stack = []
+stack.______(10)
+stack.______(20)
+x = stack.______()
+\end{lstlisting}
+\column{.5\textwidth}
+\begin{lstlisting}
+# Queue with deque
+from collections import deque
+q = deque()
+q.______(10)
+q.______(20)
+x = q.______()
+\end{lstlisting}
+\end{columns}
+\begin{block}{Hint}
+Stack uses \texttt{append/pop}. Queue uses \texttt{append/popleft}.
+\end{block}
+\end{frame}
+
+% 53
+\begin{frame}{Level 2 exercises: implementation}
+\begin{enumerate}
+  \item Implement Stack with a linked list: \texttt{push}, \texttt{pop}, \texttt{peek}.
+  \item Implement Queue with a linked list: \texttt{enqueue}, \texttt{dequeue}, \texttt{front}.
+  \item Implement Circular Queue with an array and \texttt{front}, \texttt{rear}, \texttt{size}.
+  \item Implement Deque with a doubly linked list.
+  \item Write a program to check valid parentheses.
+  \item Write a postfix evaluator for operators \texttt{+ - * /}.
+  \item Implement BFS for a graph represented by adjacency lists.
+  \item Implement sliding-window maximum with a deque.
+\end{enumerate}
+\end{frame}
+
+% 54
+\begin{frame}{Suggested mini-projects}
+\small
+\begin{columns}[T,onlytextwidth]
+\column{.31\textwidth}
+\begin{block}{LRU Cache}
+Hash map + doubly linked deque.
+\end{block}
+\column{.34\textwidth}
+\begin{block}{Warehouse task queue}
+Queue/deque for normal and urgent tasks.
+\end{block}
+\column{.31\textwidth}
+\begin{block}{BFS route explorer}
+Queue to find the minimum number of steps on a grid.
+\end{block}
+\end{columns}
+\vspace{.12cm}
+\begin{block}{General requirements}
+\small
+Each project should include: ADT description, implementation, test cases, sample runs, and complexity analysis.
+\end{block}
+\end{frame}
+\begin{frame}{Lecture summary}
+\begin{itemize}
+  \item Stack: LIFO, operations at top, used for recursion, undo, DFS, and parsing.
+  \item Queue: FIFO, enqueue at rear and dequeue at front, used for BFS, scheduling, and request handling.
+  \item Circular queue: queue on a fixed-size array with modulo for wrap-around.
+  \item Deque: operations at both ends, used for sliding windows, 0-1 BFS, and urgent tasks.
+  \item Implementation strongly affects practical complexity.
+\end{itemize}
+\begin{center}
+\Large \textbf{Choose the data structure according to the access rule of the problem.}
+\end{center}
+\end{frame}
+
+\end{document}

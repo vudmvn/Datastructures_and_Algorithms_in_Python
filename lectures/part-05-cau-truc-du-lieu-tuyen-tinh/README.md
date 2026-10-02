@@ -30,6 +30,12 @@ Thư mục này cung cấp toàn bộ tài liệu học tập, bài giảng lý 
   - Danh sách liên kết (Singly, Doubly, Circular Linked Lists): Biểu diễn con trỏ, chèn, xóa và duyệt.
   - So sánh toàn diện giữa Cấu trúc dựa trên mảng (*Array-Based*) và Cấu trúc liên kết (*Linked Structures*).
   - Mã nguồn LaTeX: `part05-array-linked-lists-slide-en.tex`
+- 📊 **[part06-stack-queue-deque-slide-en.pdf](part06-stack-queue-deque-slide-en.pdf)** *(Slide Part 3: Stack, Queue, and Deque)*:
+  - Cấu trúc Ngăn xếp (Stack - LIFO), Hàng đợi (Queue - FIFO), Hàng đợi hai đầu (Deque).
+  - Cài đặt bằng Mảng (với cơ chế bộ đệm vòng Circular Buffer) và Danh sách liên kết (Node-based).
+  - Phân tích chi phí và tối ưu hóa độ phức tạp thời gian $O(1)$ amortized/worst-case.
+  - Các bài toán ứng dụng: Kiểm tra dấu ngoặc (Balanced Parentheses), Đánh giá biểu thức hậu tố (Postfix Evaluation), Infix sang Postfix, Duyệt BFS/DFS, Monotonic Stack & Sliding Window.
+  - Mã nguồn LaTeX: `part06-stack-queue-deque-slide-en.tex` (biên dịch bằng XeLaTeX)
 
 ### 3. Bài tập Thực hành & Luyện Code (Practice Problems & Coding Exercises)
 - 📖 **[part05-practice-vn.md](part05-practice-vn.md)**: Hệ thống bài tập thực hành toàn diện gồm 12 câu trắc nghiệm cốt lõi (Quizzes), 5 bài toán tự luận phân tích cấu trúc/bộ nhớ và 19 bài toán lập trình chuẩn LeetCode & GeeksforGeeks (3 bài cài đặt thao tác cốt lõi Chèn/Xóa/Duyệt trên DSLK Đơn, Đôi, Vòng + 8 bài Easy + 8 bài Medium) kèm lời giải và mã nguồn Python tối ưu.
@@ -78,6 +84,9 @@ pdflatex -interaction=nonstopmode part05-data-structures-review-slide-en.tex
 
 # Biên dịch Slide Part 2: Arrays & Linked Lists
 pdflatex -interaction=nonstopmode part05-array-linked-lists-slide-en.tex
+
+# Biên dịch Slide Part 3: Stack, Queue & Deque (yêu cầu XeLaTeX cho fontspec/polyglossia)
+xelatex -interaction=nonstopmode part06-stack-queue-deque-slide-en.tex
 ```
 
 ---
