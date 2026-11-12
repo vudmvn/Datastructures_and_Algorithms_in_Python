@@ -42,14 +42,11 @@ Bảng dưới đây tổng hợp chi tiết tài liệu học tập, bài giả
 
 ## 📝 3. Đề thi, Đánh giá & Tài liệu Ôn tập (Exams & Assessments)
 
-| Kỳ thi / Tài liệu | Đề bài / Phiếu thi (PDF) | Lời giải chi tiết (PDF) |
-|:---|:---|:---|
-| **Đề thi Giữa kỳ Toàn diện (2 Giờ)**<br>*(Bao quát toàn bộ Part 1 – 5, thang điểm 10.0)* | • [Phiếu thi / Worksheet (PDF)](lectures/exams/midterm-exam-120min-all-lectures-worksheet-en.pdf) | • [Đáp án & Lời giải Chi tiết (PDF)](lectures/exams/midterm-exam-120min-all-lectures-en.pdf) |
-| **Đề thi Giữa kỳ Rút gọn (45 Phút - Part 1 – 3)** | • [Đề thi Mã 101 (PDF)](lectures/exams/part03-midterm-exam-45min-en.pdf)<br>• [Đề thi Mã 102 (PDF)](lectures/exams/part03-midterm-exam-code102-45min-en.pdf) | • [Lời giải Mã 101 (PDF)](lectures/exams/part03-midterm-solution-45min-en.pdf)<br>• [Lời giải Mã 102 (PDF)](lectures/exams/part03-midterm-solution-code102-45min-en.pdf) |
-| **Đề thi mẫu 60 phút: Master Theorem, DSLK, Stack & Queue** | • [Phiếu thi / Worksheet (PDF)](lectures/exams/sample-exam-60min-master-linkedlist-stack-queue-en.pdf) | • [Đáp án & Thang điểm (PDF)](lectures/exams/sample-exam-60min-master-linkedlist-stack-queue-solution-en.pdf) |
-| **Bộ bài tập ôn tập: Danh sách liên kết** | • [Phiếu bài tập (PDF)](lectures/exams/sample-exercise-linked-list-worksheet-en.pdf) | • [Hướng dẫn giải chi tiết (PDF)](lectures/exams/sample-exercise-linked-list-en.pdf) |
-| **Bộ bài tập ôn tập: Stack, Queue & Deque** | • [Phiếu bài tập (PDF)](lectures/exams/sample-exercise-stack-queue-deque-worksheet-en.pdf) | • [Hướng dẫn giải chi tiết (PDF)](lectures/exams/sample-exercise-stack-queue-deque-en.pdf) |
-| **Bộ bài tập ôn tập: Master Theorem, Tìm kiếm & Sắp xếp** | • [Phiếu bài tập (PDF)](lectures/exams/sample-exercise-introductory-worksheet-en.pdf) | • [Hướng dẫn giải chi tiết (PDF)](lectures/exams/sample-exercise-master-search-sort-en.pdf) |
+| Tài liệu Ôn tập | Phiếu bài tập / Worksheet (PDF) |
+|:---|:---|
+| **Bộ bài tập ôn tập: Danh sách liên kết** | • [Phiếu bài tập (PDF)](lectures/exams/sample-exercise-linked-list-worksheet-en.pdf) |
+| **Bộ bài tập ôn tập: Stack, Queue & Deque** | • [Phiếu bài tập (PDF)](lectures/exams/sample-exercise-stack-queue-deque-worksheet-en.pdf) |
+| **Bộ bài tập ôn tập: Master Theorem, Tìm kiếm & Sắp xếp** | • [Phiếu bài tập (PDF)](lectures/exams/sample-exercise-introductory-worksheet-en.pdf) |
 
 ---
 

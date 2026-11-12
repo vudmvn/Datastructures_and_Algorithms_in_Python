@@ -42,14 +42,11 @@ The table below summarizes lecture reading materials, slides, lab exercises, and
 
 ## 📝 3. Examinations, Assessments & Review Materials
 
-| Examination / Material | Exam Paper / Worksheet (PDF) | Detailed Solution (PDF) |
-|:---|:---|:---|
-| **Comprehensive Midterm Exam (2 Hours)**<br>*(Covers All Topics: Parts 01–05, 10.0 Scale)* | • [Student Worksheet (PDF)](lectures/exams/midterm-exam-120min-all-lectures-worksheet-en.pdf) | • [Master Exam & Solution (PDF)](lectures/exams/midterm-exam-120min-all-lectures-en.pdf) |
-| **Short Midterm Exam (45 Minutes - Parts 01–03)** | • [Exam Paper Code 101 (PDF)](lectures/exams/part03-midterm-exam-45min-en.pdf)<br>• [Exam Paper Code 102 (PDF)](lectures/exams/part03-midterm-exam-code102-45min-en.pdf) | • [Marking Scheme Code 101 (PDF)](lectures/exams/part03-midterm-solution-45min-en.pdf)<br>• [Marking Scheme Code 102 (PDF)](lectures/exams/part03-midterm-solution-code102-45min-en.pdf) |
-| **60-Minute Practice Exam: Master Theorem, Linked Lists, Stack & Queue** | • [Student Worksheet (PDF)](lectures/exams/sample-exam-60min-master-linkedlist-stack-queue-en.pdf) | • [Master Solution & Rubric (PDF)](lectures/exams/sample-exam-60min-master-linkedlist-stack-queue-solution-en.pdf) |
-| **Review Exercise: Linked Lists** | • [Exercise Worksheet (PDF)](lectures/exams/sample-exercise-linked-list-worksheet-en.pdf) | • [Detailed Solution Guide (PDF)](lectures/exams/sample-exercise-linked-list-en.pdf) |
-| **Review Exercise: Stack, Queue & Deque** | • [Exercise Worksheet (PDF)](lectures/exams/sample-exercise-stack-queue-deque-worksheet-en.pdf) | • [Detailed Solution Guide (PDF)](lectures/exams/sample-exercise-stack-queue-deque-en.pdf) |
-| **Review Exercise: Master Theorem, Searching & Sorting** | • [Exercise Worksheet (PDF)](lectures/exams/sample-exercise-introductory-worksheet-en.pdf) | • [Detailed Solution Guide (PDF)](lectures/exams/sample-exercise-master-search-sort-en.pdf) |
+| Review Material | Exercise Worksheet (PDF) |
+|:---|:---|
+| **Review Exercise: Linked Lists** | • [Exercise Worksheet (PDF)](lectures/exams/sample-exercise-linked-list-worksheet-en.pdf) |
+| **Review Exercise: Stack, Queue & Deque** | • [Exercise Worksheet (PDF)](lectures/exams/sample-exercise-stack-queue-deque-worksheet-en.pdf) |
+| **Review Exercise: Master Theorem, Searching & Sorting** | • [Exercise Worksheet (PDF)](lectures/exams/sample-exercise-introductory-worksheet-en.pdf) |
 
 ---
 
