@@ -1,6 +1,6 @@
 ---
 name: course-syllabus-updater
-description: Skill chuyên tự động tổng hợp, cập nhật và đồng bộ file README.md (Tiếng Việt có dấu chuẩn) và README-en.md (Phiên bản Tiếng Anh song ngữ) cho môn Cấu trúc dữ liệu và Giải thuật với Python (DSAI1002). Tự động tạo bảng ma trận liên kết động tới các bài giảng, slide, lab, đáp án, tệp dữ liệu và hình ảnh (hiển thị dấu gạch ngang '-' đối với các mục chưa có hoặc chưa được biên soạn thực tế). Kích hoạt khi người dùng yêu cầu cập nhật trang chủ, cập nhật syllabus, đồng bộ bảng bài giảng hoặc tạo/cập nhật phiên bản song ngữ.
+description: Skill chuyên tự động tổng hợp, cập nhật và đồng bộ file README.md (Tiếng Việt có dấu chuẩn) và README-en.md (Phiên bản Tiếng Anh song ngữ) cho môn Cấu trúc dữ liệu và Giải thuật với Python (DSAI1002). Tự động tạo bảng ma trận liên kết động tới các bài giảng, slide, lab, tài liệu và hình ảnh (hiển thị dấu gạch ngang '-' đối với các mục chưa có hoặc chưa được biên soạn thực tế, tuân thủ nghiêm ngặt quy tắc tuyệt đối không up đề thi và lời giải lên GitHub). Kích hoạt khi người dùng yêu cầu cập nhật trang chủ, cập nhật syllabus, đồng bộ bảng bài giảng hoặc tạo/cập nhật phiên bản song ngữ.
 ---
 
 # Skill: Cập nhật File Markdown Giới thiệu Môn học & Cổng thông tin Song ngữ (Bilingual Course Portal Updater)
@@ -38,6 +38,11 @@ Skill này hỗ trợ tự động duy trì và cập nhật tệp **`README.md`
   - Tệp `README-en.md` là giao diện Tiếng Anh 100%. **Không bao giờ** chèn các bài đọc Tiếng Việt (`-vn.md`), tiêu đề Tiếng Việt hoặc mô tả Tiếng Việt vào tệp `README-en.md`.
   - Nếu bài đọc/bài giảng chưa có bản dịch Tiếng Anh (`-en.md`), tại ô Bài đọc trong `README-en.md` **bắt buộc hiển thị dấu gạch ngang `-`** (không tự động lấy link bài đọc Tiếng Việt làm fallback).
   - **Quy tắc Chiều ngược lại (Reverse Rule)**: Trong tệp Tiếng Việt `README.md`, có thể dẫn liên kết tham chiếu tài liệu Tiếng Anh nếu cần thiết hoặc thích hợp, nhưng chiều ngược lại (đưa nội dung Tiếng Việt sang `README-en.md`) là **HOÀN TOÀN BỊ CẤM**.
+
+### 4. Quy tắc Tuyệt đối Bảo mật Đề thi & Lời giải (Strict Never-Publish Exams & Solutions Rule)
+- **TUYỆT ĐỐI KHÔNG BAO GIỜ UP ĐỀ THI VÀ LỜI GIẢI LÊN GITHUB**:
+  - Không bao giờ thêm các liên kết tải đề thi (đề thi giữa kỳ, đề thi cuối kỳ, đề thi mẫu, bài kiểm tra) và các file lời giải / đáp án chi tiết (solutions, marking schemes, rubrics) vào `README.md`, `README-en.md`, `index.md` hay bất kỳ tài liệu công khai nào.
+  - Tuyệt đối không commit hoặc push bất kỳ file nào thuộc thư mục `lectures/exams/` lên GitHub repository. Mọi đề thi và tài liệu đánh giá chỉ lưu trữ nội bộ offline và luôn được đưa vào `.gitignore`.
 
 ---
 

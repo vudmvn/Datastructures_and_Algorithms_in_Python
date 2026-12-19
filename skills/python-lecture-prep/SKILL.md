@@ -1,6 +1,6 @@
 ---
 name: python-lecture-prep
-description: Quy trình và công cụ hỗ trợ chuẩn bị bài giảng, tài liệu thực hành, Jupyter Notebooks, Slide LaTeX Beamer / PDF, dữ liệu mẫu, hình ảnh minh họa (căn giữa ảnh, tự động đổi tên ảnh trùng không ghi đè, kiểm tra đường dẫn ảnh .tex, dọn dẹp file tạm .aux/.log sau khi biên dịch PDF, cập nhật link PDF vào README.md/README-en.md dạng target=_blank) và tự động xuất bản (publish) lên GitHub cho môn Cấu trúc dữ liệu và Giải thuật với Python (DSAI1002). Kích hoạt khi người dùng yêu cầu soạn bài giảng, tạo notebook, thiết kế slide TeX/PDF, quản lý hình ảnh hoặc đẩy bài giảng mới lên GitHub.
+description: Quy trình và công cụ hỗ trợ chuẩn bị bài giảng, tài liệu thực hành, Jupyter Notebooks, Slide LaTeX Beamer / PDF, dữ liệu mẫu, hình ảnh minh họa (căn giữa ảnh, tự động đổi tên ảnh trùng không ghi đè, kiểm tra đường dẫn ảnh .tex, dọn dẹp file tạm .aux/.log sau khi biên dịch PDF, cập nhật link PDF vào README.md/README-en.md dạng target=_blank, tuân thủ nguyên tắc tuyệt đối không up đề thi và lời giải lên GitHub) và tự động xuất bản (publish) lên GitHub cho môn Cấu trúc dữ liệu và Giải thuật với Python (DSAI1002). Kích hoạt khi người dùng yêu cầu soạn bài giảng, tạo notebook, thiết kế slide TeX/PDF, quản lý hình ảnh hoặc đẩy bài giảng mới lên GitHub.
 ---
 
 # Skill: Hỗ trợ Soạn Bài giảng, Quản lý Slide TeX/PDF, Hình ảnh & Xuất bản GitHub - Cấu trúc dữ liệu và Giải thuật với Python (DSAI1002)
@@ -80,6 +80,12 @@ Khi tạo, nhúng hoặc biên dịch tài liệu, Agent **BẮT BUỘC** thực
 - Nếu bài đọc/bài giảng chưa có bản dịch Tiếng Anh (`-en.md`), tại ô Bài đọc trong `README-en.md` **bắt buộc hiển thị dấu gạch ngang `-`** (không tự động lấy link bài đọc Tiếng Việt làm fallback).
 - **Quy tắc Chiều ngược lại (Reverse Rule)**: Trong tệp Tiếng Việt `README.md`, có thể dẫn liên kết tham chiếu tài liệu Tiếng Anh nếu cần thiết hoặc thích hợp, nhưng chiều ngược lại (đưa nội dung Tiếng Việt sang `README-en.md`) là **HOÀN TOÀN BỊ CẤM**.
 
+### 9. Quy tắc Tuyệt đối Bảo mật Đề thi & Lời giải (Strict Never-Publish Exams & Solutions Rule)
+- **TUYỆT ĐỐI KHÔNG BAO GIỜ UP ĐỀ THI VÀ LỜI GIẢI LÊN GITHUB**:
+  - Không bao giờ commit, staged hoặc push bất kỳ tệp đề thi nào (đề thi giữa kỳ, đề thi cuối kỳ, đề thi mẫu, bài kiểm tra, phiếu thi, worksheet đánh giá) và tệp đáp án/lời giải chi tiết (solutions, marking schemes, rubrics) lên GitHub repository.
+  - Tuyệt đối không thêm hoặc nhúng các liên kết tải đề thi và lời giải vào các tệp cổng thông tin công khai (`README.md`, `README-en.md`, `index.md`).
+  - Thư mục `lectures/exams/` và mọi tệp đề thi/lời giải phải luôn nằm trong `.gitignore` và không được phép đưa vào git tracking (`git add`).
+
 ---
 
 ## 🔄 3. Quy trình Soạn & Cập nhật Bài giảng (5 Bước)
@@ -101,4 +107,5 @@ Khi tạo, nhúng hoặc biên dịch tài liệu, Agent **BẮT BUỘC** thực
 
 ### Bước 5: Kiểm tra & Đồng bộ lên GitHub (`Git Push`)
 - Đảm bảo working tree sạch sẽ, các tệp tạm đã được xóa/ignore.
+- **Kiểm tra an toàn bảo mật:** Tuyệt đối không để bất kỳ tệp đề thi hay lời giải nào bị đưa vào git stage (`git add`) hay push lên GitHub.
 - Thực hiện `git add .`, `git commit -m "..."`, và `git push origin main`.
